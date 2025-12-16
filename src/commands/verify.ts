@@ -9,6 +9,7 @@ import { Section, Binding, Reference, ExternalReference, ExitCode, VerifyResult 
 
 export interface VerifyOptions {
   offline?: boolean;
+  requireCoverage?: boolean;
 }
 
 // @spec:cli.verify
@@ -149,6 +150,20 @@ export async function verifyCommand(dir: string, options: VerifyOptions = {}): P
     console.log(`Skipping ${allExternalRefs.length} external reference(s) (offline mode)`);
   }
 
+  // Check coverage if required
+  const uncoveredSections: Section[] = [];
+  if (options.requireCoverage) {
+    const bindingSectionIds = new Set(allBindings.map((b) => b.sectionId));
+    for (const [id, section] of sectionMap) {
+      if (!bindingSectionIds.has(id)) {
+        uncoveredSections.push(section);
+      }
+    }
+    if (uncoveredSections.length > 0) {
+      result.valid = false;
+    }
+  }
+
   // Output results
   if (!result.valid) {
     for (const { binding, reason } of result.brokenBindings) {
@@ -175,8 +190,16 @@ export async function verifyCommand(dir: string, options: VerifyOptions = {}): P
       console.error();
     }
 
-    const total = result.brokenBindings.length + result.brokenReferences.length + result.brokenExternalRefs.length;
-    console.error(`Found ${total} broken link${total === 1 ? '' : 's'}.`);
+    for (const section of uncoveredSections) {
+      const relPath = relative(dir, section.file);
+      console.error(`ERROR: Section has no code bindings`);
+      console.error(`  ${relPath}:${section.line}: ${section.id}`);
+      console.error();
+    }
+
+    const total = result.brokenBindings.length + result.brokenReferences.length +
+                  result.brokenExternalRefs.length + uncoveredSections.length;
+    console.error(`Found ${total} issue${total === 1 ? '' : 's'}.`);
     return ExitCode.BROKEN_LINKS;
   }
 

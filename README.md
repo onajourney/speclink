@@ -151,6 +151,36 @@ ERROR: Binding references unknown section
 Found 1 broken link.
 ```
 
+Options:
+- `--offline` - Skip external URL verification
+- `--require-coverage` - Fail if any spec section has no code bindings
+
+### `speclink coverage [dir]`
+
+Show which spec sections have code implementations.
+
+```bash
+$ npx speclink coverage
+✗ auth.logout
+    specs/auth.md:45
+✗ api.delete
+    specs/api.md:28
+✓ auth.login (3 bindings)
+✓ api.users (2 bindings)
+
+Coverage: 2/4 sections (50%)
+```
+
+Use `--require-coverage` with verify to enforce 100% coverage in CI:
+
+```bash
+$ npx speclink verify --require-coverage
+ERROR: Section has no code bindings
+  specs/auth.md:45: auth.logout
+
+Found 1 issue.
+```
+
 ## Spec File Format
 
 Spec files are markdown files with:

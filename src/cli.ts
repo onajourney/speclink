@@ -4,6 +4,7 @@ import { verifyCommand } from './commands/verify.js';
 import { queryCommand } from './commands/query.js';
 import { listCommand } from './commands/list.js';
 import { updateCommand } from './commands/update.js';
+import { coverageCommand } from './commands/coverage.js';
 import { ExitCode } from './core/types.js';
 
 // @spec:cli
@@ -21,9 +22,13 @@ export function createCli(): Command {
     .description('Validate all @spec: bindings, markdown links, and external references')
     .argument('[dir]', 'Directory to scan', '.')
     .option('--offline', 'Skip external URL verification')
-    .action(async (dir: string, options: { offline?: boolean }) => {
+    .option('--require-coverage', 'Fail if any spec section has no code bindings')
+    .action(async (dir: string, options: { offline?: boolean; requireCoverage?: boolean }) => {
       try {
-        const exitCode = await verifyCommand(resolve(dir), { offline: options.offline });
+        const exitCode = await verifyCommand(resolve(dir), {
+          offline: options.offline,
+          requireCoverage: options.requireCoverage,
+        });
         process.exit(exitCode);
       } catch (err) {
         console.error('Error:', err instanceof Error ? err.message : err);
@@ -76,6 +81,21 @@ export function createCli(): Command {
           url = undefined;
         }
         const exitCode = await updateCommand(resolve(dir), url);
+        process.exit(exitCode);
+      } catch (err) {
+        console.error('Error:', err instanceof Error ? err.message : err);
+        process.exit(ExitCode.INVALID_ARGS);
+      }
+    });
+
+  // @spec:cli.coverage
+  program
+    .command('coverage')
+    .description('Show which spec sections have code bindings')
+    .argument('[dir]', 'Directory to scan', '.')
+    .action(async (dir: string) => {
+      try {
+        const exitCode = await coverageCommand(resolve(dir));
         process.exit(exitCode);
       } catch (err) {
         console.error('Error:', err instanceof Error ? err.message : err);

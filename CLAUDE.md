@@ -39,17 +39,20 @@ src/
     ├── list.ts           # Lists all sections from spec files
     ├── query.ts          # Finds bindings matching a section pattern (supports globs)
     ├── verify.ts         # Validates bindings, references, and external URLs
-    └── update.ts         # Fetches external URLs and updates .speclink.lock
+    ├── update.ts         # Fetches external URLs and updates .speclink.lock
+    └── coverage.ts       # Shows spec coverage (which sections have bindings)
 ```
 
 ## CLI Commands
 
 ```bash
-speclink list [dir]              # List all sections in spec files
-speclink query <id> [dir]        # Find code bindings (supports globs like "auth.*")
-speclink verify [dir]            # Validate all links (including external URLs)
-speclink verify --offline [dir]  # Skip external URL checks
-speclink update [url] [dir]      # Fetch external URLs and update .speclink.lock
+speclink list [dir]                      # List all sections in spec files
+speclink query <id> [dir]                # Find code bindings (supports globs like "auth.*")
+speclink verify [dir]                    # Validate all links (including external URLs)
+speclink verify --offline [dir]          # Skip external URL checks
+speclink verify --require-coverage [dir] # Fail if any section has no bindings
+speclink update [url] [dir]              # Fetch external URLs and update .speclink.lock
+speclink coverage [dir]                  # Show which sections have code bindings
 ```
 
 ## Exit Codes

@@ -4,7 +4,7 @@ import { readFile } from 'fs/promises';
 import { join, relative } from 'path';
 import { Config, DEFAULT_IGNORES } from './types.js';
 
-const FRONTMATTER_REGEX = /^---\n([\s\S]*?)\n---/;
+const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---/;
 
 // @spec:discovery.specs
 async function isSpecFile(filePath: string): Promise<boolean> {
