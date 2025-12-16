@@ -45,17 +45,22 @@ export interface Lockfile {
 // @spec:config
 export interface Config {
   specs: string;
-  code: string;
+  code: string | string[];
   extensions: string[];
   ignore: string[];
 }
 
 export const DEFAULT_CONFIG: Config = {
   specs: '.',
-  code: '.',
+  code: ['.'],
   extensions: ['.ts', '.js', '.py', '.go', '.rs', '.c', '.cpp', '.h', '.java', '.rb', '.swift', '.kt'],
   ignore: [],
 };
+
+// Helper to normalize code paths to array
+export function normalizeCodePaths(code: string | string[]): string[] {
+  return Array.isArray(code) ? code : [code];
+}
 
 // @spec:discovery.ignore
 export const DEFAULT_IGNORES = ['node_modules', 'vendor', '.git', 'dist', 'build'];

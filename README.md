@@ -302,6 +302,28 @@ ignore:               # Additional ignore patterns
   - "*.spec.ts"
 ```
 
+### Multiple Code Paths
+
+You can specify multiple directories to scan for code bindings:
+
+```yaml
+specs: ./specs
+code:                 # Array of paths to scan
+  - ./src
+  - ./tests
+  - ./.github/workflows
+extensions:
+  - .ts
+  - .js
+  - .yml
+  - .yaml
+```
+
+This is useful for:
+- Including CI/CD configs (`.github/workflows`) for spec bindings
+- Scanning both `src/` and `tests/` directories
+- Monorepos with multiple packages
+
 **Defaults:**
 - Extensions: `.ts`, `.js`, `.py`, `.go`, `.rs`, `.c`, `.cpp`, `.h`, `.java`, `.rb`, `.swift`, `.kt`
 - Ignores: `.gitignore` patterns, `node_modules`, `vendor`, `.git`, `dist`, `build`

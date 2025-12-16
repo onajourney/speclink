@@ -6,7 +6,7 @@ import { Config, DEFAULT_CONFIG } from './types.js';
 // @spec:config
 export interface ConfigOverrides {
   specs?: string;
-  code?: string;
+  code?: string | string[];
   extensions?: string[];
   ignore?: string[];
 }
