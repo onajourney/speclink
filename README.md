@@ -2,11 +2,76 @@
 
 A CLI tool that links documentation to code. It answers: "what code implements this spec section?"
 
+**Works with any language** - TypeScript, JavaScript, Python, Go, Rust, C/C++, Java, Ruby, Swift, Kotlin, and more.
+
 ## Installation
+
+### npm (recommended for Node.js projects)
+
+```bash
+# Install globally
+npm install -g speclink
+
+# Or as a dev dependency
+npm install --save-dev speclink
+```
+
+### npx (no install required)
+
+```bash
+npx speclink verify
+```
+
+### From GitHub (latest development version)
 
 ```bash
 npm install --save-dev github:onajourney/speclink
 ```
+
+### Standalone Binary (no Node.js required)
+
+Download from [GitHub Releases](https://github.com/onajourney/speclink/releases):
+
+| Platform | Binary |
+|----------|--------|
+| Linux x64 | `speclink-linux-x64` |
+| macOS x64 | `speclink-macos-x64` |
+| macOS ARM | `speclink-macos-arm64` |
+| Windows x64 | `speclink-win-x64.exe` |
+
+```bash
+# Linux/macOS
+chmod +x speclink-linux-x64
+./speclink-linux-x64 verify
+
+# Or move to PATH
+sudo mv speclink-linux-x64 /usr/local/bin/speclink
+speclink verify
+```
+
+### Homebrew (macOS/Linux)
+
+```bash
+brew install onajourney/tap/speclink
+```
+
+### For Python Projects
+
+Even though speclink is built with Node.js, it works great with Python projects:
+
+```bash
+# Option 1: Use npx (if Node.js is available)
+npx speclink verify
+
+# Option 2: Download the standalone binary (no Node.js needed)
+curl -L https://github.com/onajourney/speclink/releases/latest/download/speclink-linux-x64 -o speclink
+chmod +x speclink
+./speclink verify
+```
+
+### For Go, Rust, or Other Projects
+
+Same as Python - use npx or download the standalone binary.
 
 ## Quick Start
 
