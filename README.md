@@ -201,6 +201,61 @@ def create_user(data):
 func CreateUser(data UserInput) { }
 ```
 
+## External Documentation References
+
+Reference external documentation (API docs, library docs, etc.) and verify they haven't changed:
+
+```markdown
+## Payment Processing {#payments}
+
+Implements [Stripe Charges API](external:https://stripe.com/docs/api/charges/create).
+```
+
+### Workflow
+
+1. **Add external references** using the `external:` prefix:
+   ```markdown
+   See [Stripe Docs](external:https://stripe.com/docs/api/charges/create)
+   ```
+
+2. **Update the lockfile** to record the current state:
+   ```bash
+   npx speclink update
+   ```
+   This creates/updates `.speclink.lock` with content hashes.
+
+3. **Verify on commit/CI** - speclink will fetch and compare hashes:
+   ```bash
+   npx speclink verify
+   ```
+   Fails if external docs have changed since last update.
+
+4. **When docs change**, review and update:
+   ```bash
+   # Review what changed, then update the lockfile
+   npx speclink update https://stripe.com/docs/api/charges/create
+   ```
+
+### Commands
+
+```bash
+speclink update                    # Update all external references
+speclink update <url>              # Update specific URL
+speclink verify                    # Verify all (including external)
+speclink verify --offline          # Skip external URL checks
+```
+
+### Lockfile (`.speclink.lock`)
+
+```yaml
+external:
+  "https://stripe.com/docs/api/charges/create":
+    hash: sha256:a1b2c3d4e5f6...
+    fetched: 2025-01-15T10:30:00Z
+```
+
+Commit this file to track when external docs were last verified.
+
 ## Configuration
 
 Create `.speclink.yaml` in your project root (optional):

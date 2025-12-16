@@ -3,6 +3,7 @@ import { resolve } from 'path';
 import { verifyCommand } from './commands/verify.js';
 import { queryCommand } from './commands/query.js';
 import { listCommand } from './commands/list.js';
+import { updateCommand } from './commands/update.js';
 import { ExitCode } from './core/types.js';
 
 // @spec:cli
@@ -17,11 +18,12 @@ export function createCli(): Command {
   // @spec:cli.verify
   program
     .command('verify')
-    .description('Validate all @spec: bindings and markdown links')
+    .description('Validate all @spec: bindings, markdown links, and external references')
     .argument('[dir]', 'Directory to scan', '.')
-    .action(async (dir: string) => {
+    .option('--offline', 'Skip external URL verification')
+    .action(async (dir: string, options: { offline?: boolean }) => {
       try {
-        const exitCode = await verifyCommand(resolve(dir));
+        const exitCode = await verifyCommand(resolve(dir), { offline: options.offline });
         process.exit(exitCode);
       } catch (err) {
         console.error('Error:', err instanceof Error ? err.message : err);
@@ -53,6 +55,27 @@ export function createCli(): Command {
     .action(async (dir: string) => {
       try {
         const exitCode = await listCommand(resolve(dir));
+        process.exit(exitCode);
+      } catch (err) {
+        console.error('Error:', err instanceof Error ? err.message : err);
+        process.exit(ExitCode.INVALID_ARGS);
+      }
+    });
+
+  // @spec:cli.update
+  program
+    .command('update')
+    .description('Fetch external URLs and update .speclink.lock')
+    .argument('[url]', 'Specific URL to update (updates all if omitted)')
+    .argument('[dir]', 'Directory to scan', '.')
+    .action(async (url: string | undefined, dir: string) => {
+      try {
+        // Handle case where first arg is actually the dir (no URL specified)
+        if (url && !url.startsWith('http')) {
+          dir = url;
+          url = undefined;
+        }
+        const exitCode = await updateCommand(resolve(dir), url);
         process.exit(exitCode);
       } catch (err) {
         console.error('Error:', err instanceof Error ? err.message : err);

@@ -1,4 +1,4 @@
-import { Section, Binding, Reference } from './types.js';
+import { Section, Binding, Reference, ExternalReference } from './types.js';
 
 // @spec:model.section
 const SECTION_REGEX = /^(#{1,6})\s+(.+?)\s*\{#([a-z0-9._-]+)\}\s*$/i;
@@ -85,4 +85,27 @@ export function parseBindings(content: string, file: string): Binding[] {
   }
 
   return bindings;
+}
+
+// External reference: [Link Text](external:https://...)
+const EXTERNAL_REF_REGEX = /\[([^\]]+)\]\(external:(https?:\/\/[^)]+)\)/g;
+
+export function parseExternalReferences(content: string, file: string): ExternalReference[] {
+  const refs: ExternalReference[] = [];
+  const lines = content.split('\n');
+
+  for (let i = 0; i < lines.length; i++) {
+    let match;
+    const regex = new RegExp(EXTERNAL_REF_REGEX.source, 'g');
+    while ((match = regex.exec(lines[i])) !== null) {
+      refs.push({
+        linkText: match[1],
+        url: match[2],
+        file,
+        line: i + 1,
+      });
+    }
+  }
+
+  return refs;
 }

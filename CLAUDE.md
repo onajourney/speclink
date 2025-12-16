@@ -20,6 +20,7 @@ SpecLink is a CLI tool that links documentation to code by answering "what code 
 - **Section**: A markdown heading with ID attribute (e.g., `## Auth {#auth}`)
 - **Binding**: A code comment referencing a section (e.g., `// @spec:auth.login`)
 - **Reference**: A markdown link between sections (e.g., `[Login](#auth.login)`)
+- **External Reference**: A link to external docs (e.g., `[Stripe](external:https://stripe.com/docs)`)
 
 ## Architecture
 
@@ -28,14 +29,17 @@ src/
 ├── index.ts              # Entry point (#!/usr/bin/env node)
 ├── cli.ts                # Commander.js setup
 ├── core/
-│   ├── types.ts          # Section, Binding, Reference, Config interfaces
+│   ├── types.ts          # Section, Binding, Reference, ExternalReference, Lockfile interfaces
 │   ├── config.ts         # Loads .speclink.yaml with defaults
 │   ├── discovery.ts      # Finds spec files (md with spec: frontmatter) and code files
-│   └── parser.ts         # Extracts sections, references, and @spec: bindings
+│   ├── parser.ts         # Extracts sections, references, bindings, and external refs
+│   ├── lockfile.ts       # Reads/writes .speclink.lock for external URL hashes
+│   └── external.ts       # Fetches URLs and computes content hashes
 └── commands/
     ├── list.ts           # Lists all sections from spec files
     ├── query.ts          # Finds bindings matching a section pattern (supports globs)
-    └── verify.ts         # Validates all bindings and references exist
+    ├── verify.ts         # Validates bindings, references, and external URLs
+    └── update.ts         # Fetches external URLs and updates .speclink.lock
 ```
 
 ## CLI Commands
@@ -43,7 +47,9 @@ src/
 ```bash
 speclink list [dir]              # List all sections in spec files
 speclink query <id> [dir]        # Find code bindings (supports globs like "auth.*")
-speclink verify [dir]            # Validate all @spec: bindings and markdown links
+speclink verify [dir]            # Validate all links (including external URLs)
+speclink verify --offline [dir]  # Skip external URL checks
+speclink update [url] [dir]      # Fetch external URLs and update .speclink.lock
 ```
 
 ## Exit Codes
@@ -62,6 +68,11 @@ extensions: [.ts, .py]   # File extensions to scan
 ignore: ["*.test.ts"]    # Additional ignore patterns
 ```
 
-Default extensions: `.ts`, `.js`, `.py`, `.go`, `.rs`, `.c`, `.cpp`, `.h`, `.java`, `.rb`, `.swift`, `.kt`
+## External References
 
-Default ignores: `.gitignore` patterns, `node_modules`, `vendor`, `.git`, `dist`, `build`
+Use `external:https://...` syntax in markdown links to reference external documentation:
+```markdown
+See [Stripe API](external:https://stripe.com/docs/api/charges/create)
+```
+
+The `.speclink.lock` file stores content hashes to detect when external docs change.

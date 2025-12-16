@@ -23,6 +23,25 @@ export interface Reference {
   targetFile?: string;
 }
 
+// External URL reference (external:https://...)
+export interface ExternalReference {
+  url: string;
+  file: string;
+  line: number;
+  linkText: string;
+}
+
+// Lockfile entry for external URL
+export interface LockfileEntry {
+  hash: string;
+  fetched: string; // ISO timestamp
+}
+
+// Full lockfile structure
+export interface Lockfile {
+  external: Record<string, LockfileEntry>;
+}
+
 // @spec:config
 export interface Config {
   specs: string;
@@ -52,4 +71,5 @@ export interface VerifyResult {
   valid: boolean;
   brokenBindings: Array<{ binding: Binding; reason: string }>;
   brokenReferences: Array<{ reference: Reference; reason: string }>;
+  brokenExternalRefs: Array<{ ref: ExternalReference; reason: string }>;
 }
