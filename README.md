@@ -1,0 +1,201 @@
+# SpecLink
+
+A CLI tool that links documentation to code. It answers: "what code implements this spec section?"
+
+## Installation
+
+```bash
+npm install --save-dev github:onajourney/speclink
+```
+
+## Quick Start
+
+1. Create a spec file with sections:
+
+```markdown
+---
+spec: my-feature
+version: 1.0.0
+---
+
+# My Feature {#feature}
+
+## Authentication {#feature.auth}
+
+Users must be authenticated to access this feature.
+```
+
+2. Reference sections in your code:
+
+```typescript
+// @spec:feature.auth
+function requireAuth(req, res, next) {
+  if (!req.user) {
+    return res.status(401).send('Unauthorized');
+  }
+  next();
+}
+```
+
+3. Verify all links are valid:
+
+```bash
+npx speclink verify
+```
+
+## Commands
+
+### `speclink list [dir]`
+
+List all sections found in spec files.
+
+```bash
+$ npx speclink list
+specs/auth.md: auth
+specs/auth.md: auth.login
+specs/auth.md: auth.logout
+```
+
+### `speclink query <section-id> [dir]`
+
+Find all code bindings for a section. Supports glob patterns.
+
+```bash
+$ npx speclink query auth.login
+src/auth.ts:24: // @spec:auth.login
+src/handlers/login.py:18: # @spec:auth.login
+
+$ npx speclink query "auth.*"
+src/auth.ts:24: // @spec:auth.login
+src/auth.ts:45: // @spec:auth.logout
+```
+
+### `speclink verify [dir]`
+
+Validate that all `@spec:` bindings and markdown references point to existing sections.
+
+```bash
+$ npx speclink verify
+All links valid.
+
+$ npx speclink verify
+ERROR: Binding references unknown section
+  src/auth.ts:24: // @spec:auth.nonexistent
+  Section "auth.nonexistent" does not exist
+
+Found 1 broken link.
+```
+
+## Spec File Format
+
+Spec files are markdown files with:
+
+1. **YAML frontmatter** with `spec:` field (required)
+2. **Headings with ID attributes** using `{#id}` syntax
+
+```markdown
+---
+spec: my-api
+version: 1.0.0
+---
+
+# API Reference {#api}
+
+## Users {#api.users}
+
+### Create User {#api.users.create}
+
+POST /users - Creates a new user.
+
+See [Authentication](#api.auth) for required headers.
+
+## Authentication {#api.auth}
+
+All requests require a Bearer token.
+```
+
+Section IDs are hierarchical by convention: `api`, `api.users`, `api.users.create`.
+
+## Code Bindings
+
+Add `@spec:<section-id>` in any comment to link code to a spec section:
+
+```typescript
+// @spec:api.users.create
+async function createUser(data: UserInput) { }
+```
+
+```python
+# @spec:api.users.create
+def create_user(data):
+    pass
+```
+
+```go
+// @spec:api.users.create
+func CreateUser(data UserInput) { }
+```
+
+## Configuration
+
+Create `.speclink.yaml` in your project root (optional):
+
+```yaml
+specs: ./specs        # Where to find spec files (default: .)
+code: ./src           # Where to find code files (default: .)
+extensions:           # File extensions to scan
+  - .ts
+  - .js
+  - .py
+ignore:               # Additional ignore patterns
+  - "*.test.ts"
+  - "*.spec.ts"
+```
+
+**Defaults:**
+- Extensions: `.ts`, `.js`, `.py`, `.go`, `.rs`, `.c`, `.cpp`, `.h`, `.java`, `.rb`, `.swift`, `.kt`
+- Ignores: `.gitignore` patterns, `node_modules`, `vendor`, `.git`, `dist`, `build`
+
+## Exit Codes
+
+| Code | Meaning |
+|------|---------|
+| 0 | Success |
+| 1 | Broken links found (verify) or no matches (query) |
+| 2 | Invalid arguments or config |
+
+## Git Hooks with Husky
+
+Run `speclink verify` automatically on every commit:
+
+```bash
+npm install --save-dev husky
+npx husky init
+echo "npx speclink verify" > .husky/pre-commit
+```
+
+Now `speclink verify` runs before each commit, preventing commits with broken spec links.
+
+## CI Integration
+
+Add to your CI pipeline:
+
+```yaml
+# GitHub Actions
+- name: Verify spec links
+  run: npx speclink verify
+```
+
+```yaml
+# GitLab CI
+verify-specs:
+  script:
+    - npx speclink verify
+```
+
+## Why SpecLink?
+
+- **Traceability**: Know exactly what code implements each part of your spec
+- **Validation**: Catch broken links before they reach production
+- **Discovery**: Find all code related to a feature with a single command
+- **Language agnostic**: Works with any language that has comments
