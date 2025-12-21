@@ -123,7 +123,7 @@ export async function verifyCommand(dir: string, options: VerifyOptions = {}): P
       }
 
       // Fetch and verify hash
-      const fetchResult = await fetchAndHash(url);
+      const fetchResult = await fetchAndHash(url, config.fetcher);
 
       if (!fetchResult.success) {
         result.valid = false;

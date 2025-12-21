@@ -1,7 +1,7 @@
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 import { parse as parseYaml } from 'yaml';
-import { Config, DEFAULT_CONFIG } from './types.js';
+import { Config, DEFAULT_CONFIG, FetcherConfig } from './types.js';
 
 // @spec:config
 export interface ConfigOverrides {
@@ -9,6 +9,7 @@ export interface ConfigOverrides {
   code?: string | string[];
   extensions?: string[];
   ignore?: string[];
+  fetcher?: FetcherConfig;
 }
 
 export async function loadConfig(dir: string, overrides?: ConfigOverrides): Promise<Config> {
@@ -27,5 +28,6 @@ export async function loadConfig(dir: string, overrides?: ConfigOverrides): Prom
     code: overrides?.code ?? fileConfig.code ?? DEFAULT_CONFIG.code,
     extensions: overrides?.extensions ?? fileConfig.extensions ?? DEFAULT_CONFIG.extensions,
     ignore: [...DEFAULT_CONFIG.ignore, ...(fileConfig.ignore ?? []), ...(overrides?.ignore ?? [])],
+    fetcher: overrides?.fetcher ?? fileConfig.fetcher,
   };
 }

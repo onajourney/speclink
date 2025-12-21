@@ -42,12 +42,22 @@ export interface Lockfile {
   external: Record<string, LockfileEntry>;
 }
 
+// Custom fetcher configuration for JS-rendered pages
+export interface FetcherConfig {
+  /** Command to execute for fetching (receives URL as argument) */
+  command: string;
+  /** Domains that should use this custom fetcher */
+  domains: string[];
+}
+
 // @spec:config
 export interface Config {
   specs: string;
   code: string | string[];
   extensions: string[];
   ignore: string[];
+  /** Optional custom fetcher for JS-rendered documentation pages */
+  fetcher?: FetcherConfig;
 }
 
 export const DEFAULT_CONFIG: Config = {

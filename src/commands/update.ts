@@ -44,7 +44,7 @@ export async function updateCommand(dir: string, specificUrl?: string): Promise<
   for (const url of urlsToUpdate) {
     process.stdout.write(`Fetching ${url}... `);
 
-    const result = await fetchAndHash(url);
+    const result = await fetchAndHash(url, config.fetcher);
 
     if (!result.success) {
       console.log(`FAILED`);

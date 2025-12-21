@@ -324,6 +324,40 @@ This is useful for:
 - Scanning both `src/` and `tests/` directories
 - Monorepos with multiple packages
 
+### Custom Fetcher for JS-Rendered Pages
+
+Some documentation sites use JavaScript to render content (e.g., developer portals).
+Configure a custom fetcher command to handle these:
+
+```yaml
+specs: ./docs
+code: ./src
+fetcher:
+  command: "npx tsx my-fetcher.ts"  # Receives URL as argument
+  domains:                           # Domains that require this fetcher
+    - developers.usps.com
+    - developer.fedex.com
+```
+
+The custom fetcher command:
+- Receives the URL as a command-line argument
+- Should print the page content to stdout
+- Should exit with 0 on success, non-zero on failure
+- Speclink hashes the output to detect changes
+
+Example fetcher using Puppeteer:
+
+```typescript
+// my-fetcher.ts
+import puppeteer from 'puppeteer';
+
+const browser = await puppeteer.launch({ headless: true });
+const page = await browser.newPage();
+await page.goto(process.argv[2], { waitUntil: 'networkidle0' });
+console.log(await page.evaluate(() => document.body.innerText));
+await browser.close();
+```
+
 **Defaults:**
 - Extensions: `.ts`, `.js`, `.py`, `.go`, `.rs`, `.c`, `.cpp`, `.h`, `.java`, `.rb`, `.swift`, `.kt`
 - Ignores: `.gitignore` patterns, `node_modules`, `vendor`, `.git`, `dist`, `build`
