@@ -1,0 +1,56 @@
+name: Temporary Export Zig Toolchain
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Zig 0.16.0
+        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29
+        with:
+          version: "0.16.0"
+
+      - name: Package full toolchain
+        shell: bash
+        run: |
+          set -euxo pipefail
+          zig version
+          ZIG_BIN="$(command -v zig)"
+          ZIG_LIB_DIR="$(zig env | python3 -c 'import json,sys; print(json.load(sys.stdin)["lib_dir"])')"
+          mkdir -p artifact
+          cp "$ZIG_BIN" artifact/zig
+          cp -a "$ZIG_LIB_DIR" artifact/lib
+          printf '0.16.0\n' > artifact/VERSION
+          chmod +x artifact/zig
+          tar -C artifact -czf zig-0.16.0-linux-x86_64-portable.tar.gz zig lib VERSION
+          sha256sum zig-0.16.0-linux-x86_64-portable.tar.gz > zig-0.16.0-linux-x86_64-portable.tar.gz.sha256
+
+      - name: Smoke-test packaged toolchain
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir unpack
+          tar -C unpack -xzf zig-0.16.0-linux-x86_64-portable.tar.gz
+          cat > /tmp/smoke.zig <<'EOF'
+          const std = @import("std");
+          pub fn main() void {
+              std.debug.print("ZIG_ARTIFACT_OK\\n", .{});
+          }
+          EOF
+          ./unpack/zig build-exe /tmp/smoke.zig -femit-bin=/tmp/smoke
+          /tmp/smoke
+
+      - name: Upload Zig toolchain
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zig-0.16.0-linux-x86_64-portable
+          path: |
+            zig-0.16.0-linux-x86_64-portable.tar.gz
+            zig-0.16.0-linux-x86_64-portable.tar.gz.sha256
+          retention-days: 1
